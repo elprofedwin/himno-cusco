@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Himno al Cusco</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.12);
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6a65;
+    --teal-50: #E1F5EE;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+    --purple-50: #EEEDFE;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --blue-50: #E6F1FB;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --sidebar-w: 240px;
+    --topbar-h: 52px;
+    --font-body: 'Georgia', 'Times New Roman', serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR (mobile) ── */
+  .topbar {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    height: var(--topbar-h);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text-primary);
+  }
+  .hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 6px;
+  }
+  .hamburger span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--text-primary);
+    border-radius: 2px;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  /* ── OVERLAY ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.38);
+    z-index: 150;
+    backdrop-filter: blur(1px);
+    animation: fadeIn 0.2s ease;
+  }
+  .overlay.show { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ── SIDEBAR / DRAWER ── */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--surface);
+    border-right: 0.5px solid var(--border);
+    z-index: 160;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar-brand {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .sidebar-brand h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+  }
+  .sidebar-brand p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .sidebar-section {
+    padding: 0.75rem 1rem 0.25rem;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: none;
+    border: none;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+    color: var(--text-primary);
+  }
+  .lang-btn:last-child { border-bottom: none; }
+  .lang-btn:hover { background: #f0eeea; }
+  .lang-btn.active-es { background: var(--teal-50); }
+  .lang-btn.active-qu { background: var(--purple-50); }
+  .lang-btn.active-en { background: var(--blue-50); }
+  .lang-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: #f0eeea;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .lang-btn.active-es .lang-icon { background: #9FE1CB; }
+  .lang-btn.active-qu .lang-icon { background: #CECBF6; }
+  .lang-btn.active-en .lang-icon { background: #B5D4F4; }
+  .lang-text-label { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .lang-text-sub { font-size: 11px; color: var(--text-secondary); font-style: italic; }
+  .lang-btn.active-es .lang-text-label { color: var(--teal-600); }
+  .lang-btn.active-es .lang-text-sub { color: var(--teal-400); }
+  .lang-btn.active-qu .lang-text-label { color: var(--purple-800); }
+  .lang-btn.active-qu .lang-text-sub { color: var(--purple-600); }
+  .lang-btn.active-en .lang-text-label { color: var(--blue-800); }
+  .lang-btn.active-en .lang-text-sub { color: var(--blue-600); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    padding: 2.5rem 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .content-wrap { width: 100%; max-width: 580px; }
+
+  /* ── MOBILE TABS ── */
+  .lang-tabs {
+    display: none;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .tab-inner { display: flex; }
+  .tab-btn {
+    flex: 1;
+    padding: 0.6rem 0.25rem;
+    background: none;
+    border: none;
+    border-right: 0.5px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-family: var(--font-ui);
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn.active-es { background: var(--teal-50); color: var(--teal-600); }
+  .tab-btn.active-qu { background: var(--purple-50); color: var(--purple-800); }
+  .tab-btn.active-en { background: var(--blue-50); color: var(--blue-800); }
+
+  /* ── HYMN CARD ── */
+  .hymn-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem 2.25rem;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .badge-es { background: var(--teal-50); color: var(--teal-600); }
+  .badge-qu { background: var(--purple-50); color: var(--purple-800); }
+  .badge-en { background: var(--blue-50); color: var(--blue-800); }
+  .hymn-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    line-height: 1.3;
+    font-family: var(--font-ui);
+    letter-spacing: -0.01em;
+  }
+  .sec-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin: 1.4rem 0 0.5rem;
+  }
+  .sec-label:first-of-type { margin-top: 0; }
+  .stanza {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 2;
+    color: var(--text-primary);
+    font-style: italic;
+  }
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 1.75rem 0 1.25rem;
+  }
+  .credits {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .credits strong { color: var(--text-primary); font-weight: 600; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 2rem;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: center;
+    padding-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .sidebar { left: -260px; transition: left 0.25s ease; }
+    .sidebar.open { left: 0; }
+    .topbar { display: flex; }
+    .main { margin-left: 0; padding: 0.75rem; }
+    .lang-tabs { display: block; }
+    .hymn-card { padding: 1.25rem; }
+    .hymn-title { font-size: 17px; }
+    .stanza { font-size: 14px; }
+  }
+  @media (min-width: 701px) {
+    .overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Topbar móvil -->
+<header class="topbar">
+  <span class="topbar-title">Himno al Cusco</span>
+  <button class="hamburger" id="ham" aria-label="Abrir menú de idiomas" onclick="toggleDrawer()">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+
+<!-- Sidebar / Drawer -->
+<nav class="sidebar" id="sidebar" aria-label="Selección de idioma">
+  <div class="sidebar-brand">
+    <h1>Himno al Cusco</h1>
+    <p>Tres idiomas</p>
+  </div>
+  <div class="sidebar-section">Idioma</div>
+
+  <button class="lang-btn active-es" id="btn-es" onclick="showLang('es')">
+    <div class="lang-icon">🇵🇪</div>
+    <div>
+      <div class="lang-text-label">Español</div>
+      <div class="lang-text-sub">Himno al Cusco</div>
+    </div>
+  </button>
+
+  <button class="lang-btn" id="btn-qu" onclick="showLang('qu')">
+    <div class="lang-icon">🌄</div>
+    <div>
+      <div class="lang-text-label">Quechua</div>
+      <div class="lang-text-sub">Qosqo Yupaychana Taki</div>
+    </div>
+  </button>
+
+  <button class="lang-btn" id="btn-en" onclick="showLang('en')">
+    <div class="lang-icon">🌍</div>
+    <div>
+      <div class="lang-text-label">English</div>
+      <div class="lang-text-sub">Anthem of Cusco</div>
+    </div>
+  </button>
+</nav>
+
+<!-- Contenido principal -->
+<main class="main">
+  <div class="content-wrap">
+
+    <!-- Pestañas rápidas (móvil) -->
+    <div class="lang-tabs" role="tablist">
+      <div class="tab-inner">
+        <button class="tab-btn active-es" id="tab-es" role="tab" onclick="showLang('es')">🇵🇪 Español</button>
+        <button class="tab-btn" id="tab-qu" role="tab" onclick="showLang('qu')">🌄 Quechua</button>
+        <button class="tab-btn" id="tab-en" role="tab" onclick="showLang('en')">🌍 English</button>
+      </div>
+    </div>
+
+    <!-- Español -->
+    <div id="lang-es" role="tabpanel">
+      <div class="hymn-card">
+        <span class="badge badge-es">♪ Español</span>
+        <h2 class="hymn-title">Himno al Cusco</h2>
+
+        <p class="sec-label">Coro</p>
+        <p class="stanza">
+          Cusco, Cusco es tu nombre sagrado<br>
+          como el sol del Incario inmortal,<br>
+          todo el mundo te lleva en el pecho<br>
+          como canto y bandera triunfal.<br><br>
+          Invencible bastión de tu raza,<br>
+          te saludan los pueblos de pie,<br>
+          y la Patria que se honra en tu estirpe<br>
+          te coloca en la frente un laurel.
+        </p>
+
+        <p class="sec-label">Estrofa</p>
+        <p class="stanza">
+          Cusco eterno, tus áureas reliquias<br>
+          trabajaron orfebres del Sol.<br>
+          Tus hazañas tallaron los siglos<br>
+          y tu imagen la Gloria esculpió.<br><br>
+          Que se pongan de pie las naciones,<br>
+          que disparen su canto de estrellas<br>
+          y que el mundo te rinda homenaje<br>
+          inclinando en tu honor su pendón.
+        </p>
+
+        <hr class="divider">
+        <div class="credits">
+          <p><strong>Letras:</strong> Luis Nieto Miranda</p>
+          <p><strong>Música:</strong> Roberto Ojeda</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quechua -->
+    <div id="lang-qu" role="tabpanel" style="display:none">
+      <div class="hymn-card">
+        <span class="badge badge-qu">♪ Runasimi / Quechua</span>
+        <h2 class="hymn-title">Qosqo Yupaychana Taki</h2>
+
+        <p class="sec-label">Qhochuntin</p>
+        <p class="stanza">
+          Qosqo, Qosqo willkasqan sutiyki<br>
+          inkapachaq Tayta Intin hina,<br>
+          teqsimuyun qhasqonpi apasunki<br>
+          haylli taki unanchanta hina.<br><br>
+          Mana llalliy sanaykiq pukaran,<br>
+          llaqtakunan much'aykusunki;<br>
+          Suyutaqmi aylluykiwan samisqa<br>
+          mat'iykiman pilluta churan.
+        </p>
+
+        <p class="sec-label">Yarayma</p>
+        <p class="stanza">
+          Wiñay Qosqo, Inti qorimanyankunan<br>
+          illaykikunata llank'arqan.<br>
+          Haylliykikunatan pacha llaqllarqan<br>
+          wankiykitataq Kusi Pacha.<br><br>
+          Llapan suyukuna sayarichun,<br>
+          Ch'aska takinkuta wach'ichispa<br>
+          lliu pachataq yupaychasunkiku<br>
+          unanchanta k'umuykachispa.
+        </p>
+
+        <hr class="divider">
+        <div class="credits">
+          <p><strong>Harawi:</strong> Luis Nieto Miranda</p>
+          <p><strong>Yarawi:</strong> Roberto Ojeda</p>
+          <p><strong>T'ijraq:</strong> Faustino Espinosa Navarro</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- English -->
+    <div id="lang-en" role="tabpanel" style="display:none">
+      <div class="hymn-card">
+        <span class="badge badge-en">♪ English</span>
+        <h2 class="hymn-title">Anthem of Cusco</h2>
+
+        <p class="sec-label">Chorus</p>
+        <p class="stanza">
+          Cusco, Cusco is your sacred name<br>
+          like the sun of immortal Incario,<br>
+          everyone carries you in their heart<br>
+          like a hymn and triumphal flag.<br><br>
+          Invincible bastion of your race,<br>
+          the people stand to salute you<br>
+          and the homeland that is honoured in your lineage<br>
+          places a laurel before you.
+        </p>
+
+        <p class="sec-label">Verse</p>
+        <p class="stanza">
+          Eternal Cusco, your golden relics<br>
+          were worked by goldsmiths of the sun.<br>
+          Your exploits carved the centuries<br>
+          and your image was sculpted by glory.<br><br>
+          Rise to your feet, nations<br>
+          that shoot your songs of stars<br>
+          and may the world pay you homage<br>
+          tilting its banners in your honour.
+        </p>
+
+        <hr class="divider">
+        <div class="credits">
+          <p><strong>Written by:</strong> Luis Nieto Miranda</p>
+          <p><strong>Composed by:</strong> Roberto Ojeda Campana</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      IE 51006 "Túpac Amaru" — Santiago, Cusco, Perú<br>
+      By Mg. Edwin Mamani Lopez
+    </div>
+
+  </div>
+</main>
+
+<script>
+  var langs = ['es', 'qu', 'en'];
+
+  function showLang(lang) {
+    langs.forEach(function(l) {
+      var panel = document.getElementById('lang-' + l);
+      var sideBtn = document.getElementById('btn-' + l);
+      var tabBtn = document.getElementById('tab-' + l);
+
+      panel.style.display = l === lang ? 'block' : 'none';
+
+      sideBtn.className = 'lang-btn' + (l === lang ? ' active-' + lang : '');
+      tabBtn.className  = 'tab-btn'  + (l === lang ? ' active-' + lang : '');
+    });
+    closeDrawer();
+  }
+
+  function toggleDrawer() {
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('overlay');
+    var ham     = document.getElementById('ham');
+    var isOpen  = sidebar.classList.contains('open');
+    if (isOpen) {
+      closeDrawer();
+    } else {
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+      ham.classList.add('open');
+    }
+  }
+
+  function closeDrawer() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+    var ham = document.getElementById('ham');
+    if (ham) ham.classList.remove('open');
+  }
+</script>
+</body>
+</html>
